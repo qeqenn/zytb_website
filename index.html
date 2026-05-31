@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常州市翠竹中学中考志愿计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            border-bottom: 2px solid #667eea;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin: 10px 0 20px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .result-label {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+            min-width: 30px;
+        }
+        
+        .result-value {
+            color: #333;
+            font-weight: 500;
+            font-size: 16px;
+            text-align: right;
+            flex: 1;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .note {
+            margin-top: 20px;
+            padding: 10px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #856404;
+            text-align: left;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>常州市翠竹中学中考普高志愿计算器</h1>
+        <div style="text-align: center;">
+            <div class="subtitle">中考志愿计算器</div>
+        </div>
+        
+        <div class="input-group">
+            <label>📊 二模排名：</label>
+            <input id="paiming" type="number" value="1" />
+        </div>
+        
+        <div class="input-group">
+            <label>📈 二模分数：</label>
+            <input id="score" type="number" value="671" />
+        </div>
+        
+        <div class="input-group">
+            <label>⭐ 心仪高中：</label>
+            <select name="sh" id="sh">
+                <option value="5201">省中</option>
+                <option value="5202">一中</option>
+                <option value="5203">北郊</option>
+                <option value="5208">奔牛</option>
+                <option value="7201">前黄</option>
+                <option value="7203">武高</option>
+            </select>
+        </div>
+        
+        <button onclick="calculate()">🎯 开始计算志愿</button>
+        
+        <div class="results">
+            <h3>📋 推荐志愿表</h3>
+            <div class="result-grid">
+                <div class="result-item">
+                    <span class="result-label">A志愿：</span>
+                    <span class="result-value" id="a">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">B志愿：</span>
+                    <span class="result-value" id="b">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">C志愿：</span>
+                    <span class="result-value" id="c">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">D志愿：</span>
+                    <span class="result-value" id="d">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">E志愿：</span>
+                    <span class="result-value" id="e">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">F志愿：</span>
+                    <span class="result-value" id="f">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">G志愿：</span>
+                    <span class="result-value" id="g">---</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">H志愿：</span>
+                    <span class="result-value" id="h">---</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="note">
+            💡 提示：根据二模成绩和排名，结合往年录取数据智能推荐，仅供参考！
+        </div>
+        <footer>Made by Yuye</footer>
+    </div>
+
+    <script>
+        // 学校数据
+        let school = ["省中", "一中", "北郊/前黄", "奔牛/武高", "二中/前黄国际", "田家炳", "三中", "正行", "五中"];
+        let school_num = [5201, 5202, 5203, 5208, 2, 3, 4, 5, 6];
+        let school_score = [658, 651, 640, 630, 625, 610, 600, 592, 545];
+        let school_paiming = [7, 15, 24, 30, 60, 80, 100, 120, 140];
+        let school_p_s = [12, 15, 15, 15, 0, 0, 0, 0, 0];
+        let school_p_p = [3, 5, 15, 15, 12, 11, 10, 15, 15];
+
+        function calculate() {
+            // 获取DOM元素
+            var paiming = document.getElementById("paiming");
+            var score = document.getElementById("score");
+            var school_wish = document.getElementById("sh");
+            
+            var a = document.getElementById("a"); 
+            var b = document.getElementById("b"); 
+            var c = document.getElementById("c"); 
+            var d = document.getElementById("d"); 
+            var e = document.getElementById("e"); 
+            var f = document.getElementById("f"); 
+            var g = document.getElementById("g"); 
+            var h = document.getElementById("h");
+            
+            // 清空显示
+            a.innerHTML = "";
+            b.innerHTML = "";
+            c.innerHTML = "";
+            d.innerHTML = "";
+            e.innerHTML = "";
+            f.innerHTML = "";
+            g.innerHTML = "";
+            h.innerHTML = "";
+            
+            var count = 0;
+            
+            // 检查分数是否过低
+            if(score.value <= 200) {
+                a.innerHTML = "你没救了";
+                return;
+            }
+            
+            // 根据心仪学校判断（加入排名条件：分数达标 OR 排名达标）
+            if (school_wish.value == "5201" && (score.value >= school_score[0] - school_p_s[0] - 20 || paiming.value <= school_paiming[0] + school_p_p[0])) { 
+                a.innerHTML = "省中";
+                count = 1; 
+            }
+            if (school_wish.value == "5202" && (score.value >= school_score[1] - school_p_s[1] - 20 || paiming.value <= school_paiming[1] + school_p_p[1])) { 
+                a.innerHTML = "一中";
+                count = 2; 
+            }
+            if (school_wish.value == "5203" && (score.value >= school_score[2] - school_p_s[2] - 20 || paiming.value <= school_paiming[2] + school_p_p[2])) { 
+                a.innerHTML = "北郊";
+                count = 3; 
+            }
+            if (school_wish.value == "5208" && (score.value >= school_score[3] - school_p_s[3] - 20 || paiming.value <= school_paiming[3] + school_p_p[3])) { 
+                a.innerHTML = "奔牛";
+                count = 4; 
+            }
+            if (school_wish.value == "7201" && (score.value >= school_score[2] - school_p_s[2] - 20 || paiming.value <= school_paiming[2] + school_p_p[2])) { 
+                a.innerHTML = "前黄";
+                count = 3; 
+            }
+            if (school_wish.value == "7203" && (score.value >= school_score[3] - school_p_s[3] - 20 || paiming.value <= school_paiming[3] + school_p_p[3])) { 
+                a.innerHTML = "武高";
+                count = 4; 
+            }
+            
+            // 推荐A志愿
+            while (a.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    a.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐B志愿
+            while (b.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    b.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐C志愿
+            while (c.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    c.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐D志愿
+            while (d.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    d.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐E志愿
+            while (e.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    e.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐F志愿
+            while (f.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    f.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐G志愿
+            while (g.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    g.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 推荐H志愿
+            while (h.innerHTML == "" && count < 9) {
+                if (score.value >= school_score[count] - school_p_s[count] || paiming.value <= school_paiming[count] + school_p_p[count]) { 
+                    h.innerHTML = school[count]; 
+                }
+                count += 1;
+            }
+            
+            // 填充未填满的志愿
+            if(h.innerHTML == "") {
+                if(g.innerHTML == "") {
+                    if(f.innerHTML == "") {
+                        if(e.innerHTML == "") {
+                            if(d.innerHTML == "") {
+                                if(c.innerHTML == "") {
+                                    if(b.innerHTML == "") {
+                                        if(a.innerHTML == "") {
+                                            a.innerHTML = "随便填吧";
+                                        }
+                                        b.innerHTML = "随便填吧";
+                                    }
+                                    c.innerHTML = "随便填吧";
+                                }
+                                d.innerHTML = "随便填吧";
+                            }
+                            e.innerHTML = "随便填吧";
+                        }
+                        f.innerHTML = "随便填吧";
+                    }
+                    g.innerHTML = "随便填吧";
+                }
+                h.innerHTML = "随便填吧";
+            }
+        }
+    </script>
+</body>
+</html>
